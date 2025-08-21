@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partha Dey - Software Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Set theme on initial load to prevent flash of unstyled content
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+        }
+
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* --- THEME VARIABLES --- */
+        :root {
+            /* Light Theme (Purple) */
+            --bg-primary: #f9fafb;
+            /* gray-50 */
+            --bg-card: white;
+            --bg-header: rgba(255, 255, 255, 0.8);
+            --text-heading: #111827;
+            /* gray-900 */
+            --text-primary: #1f2937;
+            /* gray-800 */
+            --text-subtle: #4b5563;
+            /* gray-600 */
+            --accent: #8b5cf6;
+            /* violet-500 */
+            --accent-hover: #7c3aed;
+            /* violet-600 */
+            --timeline-line: #e5e7eb;
+            /* gray-200 */
+            --timeline-dot-border: var(--accent);
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            --card-shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .dark {
+            /* Dark Theme (Amber) */
+            --bg-primary: #111827;
+            /* gray-900 */
+            --bg-card: #1f2937;
+            /* gray-800 */
+            --bg-header: rgba(17, 24, 39, 0.8);
+            --text-heading: #f9fafb;
+            /* gray-50 */
+            --text-primary: #d1d5db;
+            /* gray-300 */
+            --text-subtle: #9ca3af;
+            /* gray-400 */
+            --accent: #f59e0b;
+            /* amber-500 */
+            --accent-hover: #fbbf24;
+            /* amber-400 */
+            --timeline-line: #374151;
+            /* gray-700 */
+            --timeline-dot-border: var(--accent);
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- APPLYING THEME --- */
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .bg-card {
+            background-color: var(--bg-card);
+        }
+
+        .bg-accent {
+            background-color: var(--accent);
+        }
+
+        .hover\:bg-accent-hover:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .header-bg {
+            background-color: var(--bg-header);
+        }
+
+        .text-heading {
+            color: var(--text-heading);
+        }
+
+        .text-primary {
+            color: var(--text-primary);
+        }
+
+        .text-subtle {
+            color: var(--text-subtle);
+        }
+
+        .text-accent {
+            color: var(--accent);
+        }
+
+        .hover\:text-accent:hover {
+            color: var(--accent);
+        }
+
+        .timeline-item::before {
+            background: var(--bg-card);
+            border: 4px solid var(--timeline-dot-border);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes slideInFromLeft {
+            0% {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInFromRight {
+            0% {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-in-left {
+            animation: slideInFromLeft 0.7s ease-out forwards;
+        }
+
+        .animate-slide-in-right {
+            animation: slideInFromRight 0.7s ease-out forwards;
+        }
+
+        .animated-item {
+            transition: transform 0.4s, opacity 0.5s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .animated-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--timeline-line);
+            border-radius: 2px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .nav-link {
+            transition: transform 0.2s ease-in-out, color 0.2s;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+            color: var(--accent);
+        }
+
+        .social-btn {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+        }
+
+        .theme-icon-wrapper {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .interactive-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            box-shadow: var(--card-shadow);
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-shadow-hover);
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <canvas id="background-canvas"></canvas>
+    <!-- Header -->
+    <header class="header-bg backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-heading">My Portfolio</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#about" class="nav-link text-subtle">About</a>
+                <a href="#skills" class="nav-link text-subtle">Skills</a>
+                <a href="#experience" class="nav-link text-subtle">Experience</a>
+                <a href="#projects" class="nav-link text-subtle">Projects</a>
+                <a href="#contact" class="nav-link text-subtle">Contact</a>
+                <button id="theme-toggle" class="text-subtle hover:text-accent transition duration-300"
+                    aria-label="Toggle theme">
+                    <span id="theme-icon-wrapper" class="theme-icon-wrapper block">
+                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor"
+                            viewBox="0 0 20 20">
+                            <path
+                                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.121-3.536a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM10 18a1 1 0 01-1-1v-1a1 1 0 112 0v1a1 1 0 01-1 1zM3.05 4.95l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414-1.414zM17.657 4.95l-1.414 1.414a1 1 0 101.414 1.414l1.414-1.414a1 1 0 00-1.414-1.414zM4.343 15.05l1.414-1.414a1 1 0 10-1.414-1.414l-1.414 1.414a1 1 0 001.414 1.414z"
+                                fill-rule="evenodd" clip-rule="evenodd"></path>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+            <div class="flex md:hidden items-center">
+                <button id="theme-toggle-mobile" class="text-subtle mr-4" aria-label="Toggle theme mobile">
+                    <span id="theme-icon-wrapper-mobile" class="theme-icon-wrapper block">
+                        <svg id="theme-toggle-dark-icon-mobile" class="hidden w-5 h-5" fill="currentColor"
+                            viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                        <svg id="theme-toggle-light-icon-mobile" class="hidden w-5 h-5" fill="currentColor"
+                            viewBox="0 0 20 20">
+                            <path
+                                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.121-3.536a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM10 18a1 1 0 01-1-1v-1a1 1 0 112 0v1a1 1 0 01-1 1zM3.05 4.95l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414-1.414zM17.657 4.95l-1.414 1.414a1 1 0 101.414 1.414l1.414-1.414a1 1 0 00-1.414-1.414zM4.343 15.05l1.414-1.414a1 1 0 10-1.414-1.414l-1.414 1.414a1 1 0 001.414 1.414z"
+                                fill-rule="evenodd" clip-rule="evenodd"></path>
+                        </svg>
+                    </span>
+                </button>
+                <button id="mobile-menu-button" class="text-subtle focus:outline-none" aria-label="Open menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 bg-card">
+            <a href="#about" class="block py-2 text-subtle hover:text-accent">About</a>
+            <a href="#skills" class="block py-2 text-subtle hover:text-accent">Skills</a>
+            <a href="#experience" class="block py-2 text-subtle hover:text-accent">Experience</a>
+            <a href="#projects" class="block py-2 text-subtle hover:text-accent">Projects</a>
+            <a href="#contact" class="block py-2 text-subtle hover:text-accent">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12 md:py-20">
+
+        <!-- Hero Section -->
+        <section id="hero" class="mb-24 overflow-x-hidden">
+            <div class="flex flex-col-reverse md:flex-row items-center justify-center gap-16">
+                <div class="md:w-1/2 text-center md:text-left animate-slide-in-right">
+                    <h1 class="text-4xl md:text-6xl font-bold text-heading mb-4">Partha Dey</h1>
+                    <p class="text-xl md:text-2xl text-accent font-medium mb-6">Software Developer</p>
+                    <p class="max-w-xl mx-auto md:mx-0 text-subtle mb-8">
+                        Final year Computer Science student passionate about building scalable, high-impact software.
+                        Proficient in Data Structures, Algorithms, and System Design, with a love for open-source and
+                        solving real-world challenges.
+                    </p>
+                    <div class="flex justify-center md:justify-start items-center space-x-4">
+                        <a href="https://github.com/CepcilltriedCoding" target="_blank"
+                            class="social-btn bg-gray-800 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 transition duration-300 flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd"
+                                    d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.942.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span>GitHub</span>
+                        </a>
+                        <a href="https://www.linkedin.com/in/partha-dey-b741b5360" target="_blank"
+                            class="social-btn bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent-hover transition duration-300 flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                            </svg>
+                            <span>LinkedIn</span>
+                        </a>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=parthachotka@gmail.com" target="_blank"
+                            class="social-btn bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition duration-300 flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M22.25 5.54C22.25 4.14 21.12 3 19.75 3H4.25C2.88 3 1.75 4.14 1.75 5.54V18.46C1.75 19.86 2.88 21 4.25 21H19.75C21.12 21 22.25 19.86 22.25 18.46V5.54ZM20.5 5.54L12 12.68L3.5 5.54H20.5ZM20.5 18.46H3.5V7.32L12 14.32L20.5 7.32V18.46Z" />
+                            </svg>
+                            <span>Gmail</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-auto flex justify-center animate-slide-in-left">
+                    <img class="h-56 w-56 md:h-72 md:w-72 rounded-full object-cover shadow-lg" src="Profile.jpg"
+                        alt="A photo of Partha Dey">
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="mb-24 scroll-mt-20 animated-item">
+            <h2 class="text-3xl font-bold text-center mb-12 text-heading">About Me</h2>
+            <div class="bg-card p-8 rounded-xl max-w-4xl mx-auto text-center interactive-card">
+                <h3 class="text-2xl font-semibold mb-4 text-heading">Hello! I'm Partha.</h3>
+                <p class="text-subtle mb-6">
+                    I'm a Computer Science student at Dr. B. C. Roy Engineering College, driven by a passion for
+                    creating software that is not only functional but also scalable and impactful. I thrive on solving
+                    complex problems and enjoy diving deep into system design and algorithms.
+                </p>
+                <div>
+                    <h4 class="text-xl font-semibold mb-2 text-heading">Education</h4>
+                    <p class="text-lg font-medium text-primary">Dr. B. C. Roy Engineering College, Durgapur</p>
+                    <p class="text-subtle">Bachelor of Technology in Computer Science and Design (2022 – Present)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-12 text-heading">Technical Stack</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Core Concepts</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Data
+                            Structures</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Algorithms</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">System
+                            Design</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Software
+                            Design Patterns</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Scalability</span>
+                    </div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Languages</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Java</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Python</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">JavaScript
+                            (ES6+)</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">TypeScript</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Go</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">C/C++</span>
+                    </div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Front-End</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">React.js</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Angular</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Next.js</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">HTML5</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">CSS3</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Tailwind
+                            CSS</span></div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Back-End</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Node.js</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Express.js</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Spring
+                            Boot</span></div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Databases & Auth</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">PostgreSQL</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">MongoDB</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">JWT</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">OAuth2</span>
+                    </div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Cloud & DevOps</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">AWS</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Azure</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Docker</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Git
+                            & GitHub</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">CI/CD</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Vercel</span>
+                    </div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Tools & Methods</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Kafka</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Jest</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Cypress</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Agile/Scrum</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">OOP</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">REST
+                            API Design</span></div>
+                </div>
+                <div class="bg-card p-6 rounded-xl animated-item interactive-card">
+                    <h3 class="text-xl font-semibold mb-4 text-accent">Soft Skills</h3>
+                    <div class="flex flex-wrap gap-2"><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Problem-Solving</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Collaboration</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Communication</span><span
+                            class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium px-3 py-1 rounded-full">Time
+                            Management</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-16 text-heading">Work Experience</h2>
+            <div class="timeline">
+                <div class="space-y-16">
+                    <div class="relative animated-item timeline-item">
+                        <div class="pl-10 interactive-card bg-card p-6 rounded-xl">
+                            <p class="text-sm text-subtle mb-1">Oct 2024 – Dec 2024</p>
+                            <h3 class="text-xl font-bold text-heading">Frontend Developer Intern</h3>
+                            <p class="text-lg font-medium text-accent mb-2">Infosys Springboard (Remote)</p>
+                            <ul class="list-disc list-inside text-subtle space-y-2">
+                                <li>Engineered responsive UIs with dynamic role-based access control and secure
+                                    authentication.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="relative animated-item timeline-item">
+                        <div class="pl-10 interactive-card bg-card p-6 rounded-xl">
+                            <p class="text-sm text-subtle mb-1">Jun 2025 – Jul 2025</p>
+                            <h3 class="text-xl font-bold text-heading">Software Development Virtual Intern</h3>
+                            <p class="text-lg font-medium text-accent mb-2">Deloitte (Remote)</p>
+                            <ul class="list-disc list-inside text-subtle space-y-2">
+                                <li>Designed a telemetry dashboard to monitor 36+ machines, improving operational
+                                    oversight.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="relative animated-item timeline-item">
+                        <div class="pl-10 interactive-card bg-card p-6 rounded-xl">
+                            <p class="text-sm text-subtle mb-1">Jun 2025 – Jul 2025</p>
+                            <h3 class="text-xl font-bold text-heading">Software Engineering Virtual Intern</h3>
+                            <p class="text-lg font-medium text-accent mb-2">JPMorgan Chase & Co. (Remote)</p>
+                            <ul class="list-disc list-inside text-subtle space-y-2">
+                                <li>Simulated a financial transaction backend using Spring Boot and Kafka, handling
+                                    10,000+ transactions per minute.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-12 text-heading">Featured Projects</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-card rounded-xl overflow-hidden animated-item interactive-card">
+                    <div class="p-8 flex flex-col h-full">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-2xl font-bold mb-2 text-heading">Buddy Board</h3><a
+                                href="https://github.com/CepcilltriedCoding" target="_blank"
+                                class="text-gray-400 hover:text-gray-800 dark:hover:text-white transition duration-300"><svg
+                                    class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd"
+                                        d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.942.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z"
+                                        clip-rule="evenodd">
+                                </svg></a>
+                        </div>
+                        <p class="text-subtle mb-4 flex-grow">A full-stack web app for creating and sharing study card
+                            decks with real-time interaction features.</p>
+                        <div class="flex flex-wrap gap-2 mb-6"><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Angular</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Node.js</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">TypeScript</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">MongoDB</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">JWT</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Netlify</span>
+                        </div><a href="#" class="font-semibold text-accent hover:text-accent-hover">View Live Demo
+                            &rarr;</a>
+                    </div>
+                </div>
+                <div class="bg-card rounded-xl overflow-hidden animated-item interactive-card">
+                    <div class="p-8 flex flex-col h-full">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-2xl font-bold mb-2 text-heading">E-commerce Platform</h3><a
+                                href="https://github.com/CepcilltriedCoding" target="_blank"
+                                class="text-gray-400 hover:text-gray-800 dark:hover:text-white transition duration-300"><svg
+                                    class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd"
+                                        d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.942.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z"
+                                        clip-rule="evenodd" />
+                                </svg></a>
+                        </div>
+                        <p class="text-subtle mb-4 flex-grow">A robust e-commerce site with secure payments, order
+                            tracking, and advanced product filtering.</p>
+                        <div class="flex flex-wrap gap-2 mb-6"><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">React.js</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Node.js</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Express.js</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">MongoDB</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">AWS</span><span
+                                class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Vercel</span>
+                        </div><a href="#" class="font-semibold text-accent hover:text-accent-hover">View Live Demo
+                            &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="text-center bg-card p-8 md:p-12 rounded-xl scroll-mt-20 interactive-card">
+            <h2 class="text-3xl font-bold mb-4 text-heading">Get In Touch</h2>
+            <p class="text-subtle max-w-2xl mx-auto mb-8">I'm currently looking for new opportunities and would love to
+                hear from you. Feel free to reach out via email or connect with me on social media.</p>
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=parthachotka@gmail.com" target="_blank"
+                    class="text-lg font-medium text-accent hover:text-accent-hover transition duration-300">parthachotka@gmail.com</a>
+                <span class="hidden md:block text-gray-300 dark:text-gray-600">|</span>
+                <a href="tel:+919832656070"
+                    class="text-lg font-medium text-accent hover:text-accent-hover transition duration-300">+91-9832656070</a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 bg-gray-100 dark:bg-gray-800/50 mt-16">
+        <p class="text-subtle">&copy; 2024 Partha Dey. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Theme Toggling ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeToggleMobileBtn = document.getElementById('theme-toggle-mobile');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+            const darkIconMobile = document.getElementById('theme-toggle-dark-icon-mobile');
+            const lightIconMobile = document.getElementById('theme-toggle-light-icon-mobile');
+            const iconWrapper = document.getElementById('theme-icon-wrapper');
+            const iconWrapperMobile = document.getElementById('theme-icon-wrapper-mobile');
+
+            const updateIcons = (isDarkMode) => {
+                darkIcon.classList.toggle('hidden', !isDarkMode);
+                lightIcon.classList.toggle('hidden', isDarkMode);
+                darkIconMobile.classList.toggle('hidden', !isDarkMode);
+                lightIconMobile.classList.toggle('hidden', isDarkMode);
+            };
+
+            updateIcons(document.documentElement.classList.contains('dark'));
+
+            const toggleTheme = () => {
+                const isDarkMode = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+
+                // Add rotation class
+                iconWrapper.style.transform = 'rotate(360deg)';
+                iconWrapperMobile.style.transform = 'rotate(360deg)';
+
+                // Update icons after a short delay to allow rotation to be seen
+                setTimeout(() => {
+                    updateIcons(isDarkMode);
+                    // Reset transform so it can spin again
+                    iconWrapper.style.transform = '';
+                    iconWrapperMobile.style.transform = '';
+                }, 150);
+
+            };
+
+            themeToggleBtn.addEventListener('click', toggleTheme);
+            themeToggleMobileBtn.addEventListener('click', toggleTheme);
+
+            // --- Mobile menu toggle ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // --- Smooth scroll for anchor links ---
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                    const targetElement = document.querySelector(this.getAttribute('href'));
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // --- Scroll-triggered animations ---
+            const animatedElements = document.querySelectorAll('.animated-item');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            animatedElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+
+</html>
